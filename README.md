@@ -1,6 +1,13 @@
-# Claude Builders Bounty 🤖
+# Claude Builders Bounty (changelog_skill)
 
-> A community bounty board for Claude Code builders.
+> A community bounty board for Claude Code builders — and the home of the
+> shipped `changelog_skill` Python CLI/library (the primary code deliverable).
+
+This repository contains two things:
+- **`changelog_skill` (project type: `cli`/library, Python):** a dependency-free
+  CLI that generates a Markdown CHANGELOG from Conventional Commits. This is the
+  installable, testable software artifact evaluated for code quality.
+- **Bounty board docs:** GitHub Issues + README content used to coordinate work.
 
 Building with Claude Code? Have tasks to delegate?
 Want to get paid for contributing to AI projects?
@@ -11,11 +18,13 @@ You're in the right place.
 ## Project Type
 
 The deliverable in this repository is a **standalone Python CLI/library**
-(`changelog_skill`) installed with pip. It has no infrastructure-as-code
-component: no Terraform, Kubernetes, Helm, Pulumi or Ansible manifests and no
-cloud services or remote state. `Dockerfile` and `docker-compose.yml` only
-sandbox the CLI locally; the bounty board is GitHub Issues plus documentation.
-IaC rubrics (fmt/validate/policy scanning) therefore do not apply here.
+(`changelog_skill`) installed with pip (`project_type: cli`, not infrastructure).
+It has no infrastructure-as-code component: no Terraform, Kubernetes, Helm,
+Pulumi or Ansible manifests and no cloud services or remote state.
+`Dockerfile` and `docker-compose.yml` exist only to sandbox the CLI locally
+(local developer convenience), not as deployment infrastructure; the bounty
+board itself is GitHub Issues plus documentation. IaC rubrics (fmt/validate/
+policy scanning, drift detection, remote state) therefore do not apply here.
 
 ## How it works
 
