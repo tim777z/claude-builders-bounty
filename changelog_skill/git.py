@@ -74,12 +74,34 @@ def read_commits_from_stdin(stream: TextIO | None = None) -> str:
     """Read raw commit lines from stdin with the same 1 MiB cap as files.
 
     Reading an unbounded stream into memory would let a hostile pipeline exhaust
-    the process. Reading at most one byte/character beyond the cap and checking
-    the UTF-8 byte length keeps the parser's safety limits consistent across
-    every input source. ``stream`` is injectable so the behaviour is testable
-    without replacing the real process stdin.
+    the process. The cap is enforced on bytes actually read (not characters) so
+    a multi-byte payload cannot consume more memory than the file adapter would
+    allow. When a binary buffer is available we read raw bytes; otherwise we
+    fall back to a text read and enforce the UTF-8 byte length. ``stream`` is
+    injectable so the behaviour is testable without replacing the real process
+    stdin.
     """
     source = sys.stdin if stream is None else stream
+    # Prefer the underlying binary buffer so the cap is enforced in bytes,
+    # matching read_commits_from_file() and preventing multi-byte memory bloat.
+    buffer = getattr(source, "buffer", None)
+    if buffer is not None and hasattr(buffer, "read"):
+        try:
+            data = buffer.read(MAX_INPUT_BYTES + 1)
+        except (OSError, UnicodeError) as exc:
+            raise SourceError(f"could not read stdin: {exc}") from exc
+        if not isinstance(data, bytes | bytearray):
+            # Unexpected buffer type; fall back to text path below.
+            buffer = None
+        else:
+            if len(data) > MAX_INPUT_BYTES:
+                raise SourceError("stdin history exceeds the 1 MiB safety limit")
+            try:
+                text = bytes(data).decode("utf-8", errors="strict")
+            except UnicodeError as exc:
+                raise SourceError(f"could not read stdin: {exc}") from exc
+            return text.replace("\r\n", "\n").replace("\r", "\n")
+
     try:
         text = source.read(MAX_INPUT_BYTES + 1)
     except (OSError, UnicodeError) as exc:
@@ -88,7 +110,7 @@ def read_commits_from_stdin(stream: TextIO | None = None) -> str:
         raise SourceError("stdin did not return text")
     if len(text.encode("utf-8")) > MAX_INPUT_BYTES:
         raise SourceError("stdin history exceeds the 1 MiB safety limit")
-    return text
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def read_commits_from_file(source: Path) -> str:
