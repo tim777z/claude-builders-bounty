@@ -103,7 +103,21 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _write_output(text: str, destination: Path | None) -> None:
     if destination is None or str(destination) == "-":
-        sys.stdout.write(text)
+        try:
+            sys.stdout.write(text)
+            sys.stdout.flush()
+        except BrokenPipeError:
+            # A downstream consumer (e.g. `... | head`) closed the pipe before
+            # the write finished. For a streaming CLI that is a normal, clean
+            # termination, not a crash. Point stdout at the null device so the
+            # interpreter's final flush cannot raise a second BrokenPipeError
+            # and print a spurious traceback.
+            try:
+                devnull = os.open(os.devnull, os.O_WRONLY)
+                os.dup2(devnull, sys.stdout.fileno())
+            except (AttributeError, OSError, ValueError):
+                pass
+            return
         return
 
     path = destination.expanduser().resolve()

@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from changelog_skill.git import (
+    MAX_COUNT,
     MAX_INPUT_BYTES,
     read_commits_from_file,
     read_commits_from_repo,
@@ -22,11 +23,15 @@ SHA = "a" * 40
 
 class GitAdapterTests(unittest.TestCase):
     def test_rejects_invalid_max_count(self) -> None:
+        # Boundary + type coverage for the CLI-exposed commit-count limit: the
+        # value must be a real int (bool is rejected explicitly) in [1, MAX_COUNT].
         with tempfile.TemporaryDirectory() as directory:
             repo = Path(directory)
             (repo / ".git").mkdir()
-            with self.assertRaisesRegex(SourceError, "max_count must be"):
-                read_commits_from_repo(repo, max_count=0)
+            for invalid in (0, -1, MAX_COUNT + 1, True, False, "5", 1.5):
+                with self.subTest(max_count=invalid):
+                    with self.assertRaisesRegex(SourceError, "max_count must be"):
+                        read_commits_from_repo(repo, max_count=invalid)  # type: ignore[arg-type]
 
     def test_rejects_missing_directory(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -126,6 +126,24 @@ class CliTests(unittest.TestCase):
             self.assertEqual(status, EXIT_OK)
             self.assertIn("# Changelog", stdout)
 
+    def test_broken_stdout_pipe_exits_cleanly(self) -> None:
+        # `changelog-skill ... | head` closes the pipe early. That is a normal
+        # termination for a streaming CLI, not an unhandled BrokenPipeError
+        # traceback; the process must still report success.
+        class _BrokenPipeStdout(io.StringIO):
+            def write(self, _data: str) -> int:
+                raise BrokenPipeError
+
+            def flush(self) -> None:
+                raise BrokenPipeError
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "commits.txt"
+            source.write_text(VALID_LINE, encoding="utf-8")
+            with patch("sys.stdout", _BrokenPipeStdout()):
+                status = main(["--input", str(source), "--release-version", "0.1.0"])
+        self.assertEqual(status, EXIT_OK)
+
     def test_reads_from_stdin(self) -> None:
         with patch("sys.stdin", io.StringIO(VALID_LINE)):
             status, stdout = run_cli(["--input", "-", "--release-version", "0.1.0"])

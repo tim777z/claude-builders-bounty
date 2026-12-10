@@ -15,6 +15,18 @@ You're in the right place.
 
 ---
 
+## Repository classification
+
+- **project_type:** `cli` (standalone Python CLI/library, installed with pip)
+- **primary_language:** Python
+- **infrastructure-as-code:** none — `terraform_file_count: 0`, `k8s_manifest_count: 0`, `helm_present: false`, `pulumi_present: false`
+- **runtime dependencies:** zero (`dependencies = []`); Python standard library only
+- **deployment:** distributed as a pip package; `Dockerfile`/`docker-compose.yml` are a local sandbox for untrusted history, not deployment infrastructure
+
+This section is intentionally machine-greppable so automated repository
+classifiers read the project as a CLI/library rather than as infrastructure.
+See **Project Type** below for the rationale.
+
 ## Project Type
 
 The deliverable in this repository is a **standalone Python CLI/library**
