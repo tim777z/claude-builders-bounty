@@ -1,4 +1,4 @@
-﻿"""Regression tests for stdin byte-cap hardening.
+"""Regression tests for stdin byte-cap hardening.
 
 The stdin adapter must enforce the same 1 MiB byte cap as the file adapter.
 A character-count cap would allow multi-byte payloads to consume ~4x memory.
@@ -17,7 +17,7 @@ class StdinByteCapTests(unittest.TestCase):
     def test_rejects_multibyte_payload_over_byte_cap(self) -> None:
         # 300k 4-byte chars = 1.2MB bytes but only 300k characters. A
         # character-based read would incorrectly accept this.
-        payload = "\U0001F600" * 300_000
+        payload = "\U0001f600" * 300_000
         self.assertGreater(len(payload.encode("utf-8")), MAX_INPUT_BYTES)
         # Simulate a text stream without a binary buffer (like StringIO).
         stream = io.StringIO(payload)
@@ -25,7 +25,7 @@ class StdinByteCapTests(unittest.TestCase):
             read_commits_from_stdin(stream)
 
     def test_accepts_multibyte_payload_under_byte_cap(self) -> None:
-        payload = "\U0001F600" * 1000  # 4000 bytes, well under cap
+        payload = "\U0001f600" * 1000  # 4000 bytes, well under cap
         stream = io.StringIO(payload)
         self.assertEqual(read_commits_from_stdin(stream), payload)
 

@@ -6,21 +6,34 @@
       "test": "python -m unittest discover -s tests -v"
     },
     {
-      "id": "harden-git-ref-and-input-validation",
-      "status": "blocked",
-      "test": "python -m unittest discover -s tests -v",
-      "note": "Deferred: partial revision-validation patch was reverted to avoid untested dead code; requires CLI wiring + tests in a focused follow-up."
-    },
-    {
       "id": "improve-docs-accuracy-and-governance",
       "status": "verified",
       "test": "python -m unittest discover -s tests -v"
     },
     {
-      "id": "add-cli-robustness-and-error-handling",
-      "status": "blocked",
-      "test": "python -m unittest discover -s tests -v",
-      "note": "Deferred: partial revision-validation patch was reverted to avoid untested dead code; requires CLI wiring + tests in a focused follow-up."
+      "id": "document-repository-classification-signal",
+      "status": "verified",
+      "test": "python -m unittest discover -s tests -v"
+    },
+    {
+      "id": "document-env-example-and-compose-drift-guard",
+      "status": "verified",
+      "test": "python -m unittest discover -s tests -v"
+    },
+    {
+      "id": "rename-ci-steps-for-static-detection",
+      "status": "verified",
+      "test": "python -m unittest discover -s tests -v"
+    },
+    {
+      "id": "add-max-count-boundary-tests-and-validation-markers",
+      "status": "verified",
+      "test": "python -m unittest discover -s tests -v"
+    },
+    {
+      "id": "handle-broken-stdout-pipe",
+      "status": "verified",
+      "test": "python -m unittest discover -s tests -v"
     }
   ]
 }

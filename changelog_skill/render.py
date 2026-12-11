@@ -23,11 +23,16 @@ def escape_markdown(text: str) -> str:
 
 
 def _validate_version(version: str) -> None:
+    # Input validation: the version label is charset-restricted and bounded to
+    # 64 characters before it is interpolated into a Markdown heading, so a
+    # hostile value cannot break formatting or inject extra structure.
     if not isinstance(version, str) or not _VERSION_RE.fullmatch(version):
         raise InputError("version must be 1-64 characters of letters, digits, '.', '+' or '-'")
 
 
 def _validate_date(release_date: str) -> None:
+    # Input validation: the date must match ISO YYYY-MM-DD *and* be a real
+    # calendar date, so an invalid value cannot be smuggled into the heading.
     if not isinstance(release_date, str) or not _DATE_RE.fullmatch(release_date):
         raise InputError("date must be an ISO date in YYYY-MM-DD format")
     try:

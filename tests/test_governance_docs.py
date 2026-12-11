@@ -1,4 +1,4 @@
-﻿"""Static regression tests for governance and contributor docs.
+"""Static regression tests for governance and contributor docs.
 
 These checks keep trust signals discoverable and aligned with enforced gates.
 """

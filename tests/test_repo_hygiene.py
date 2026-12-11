@@ -7,6 +7,7 @@ version control.
 
 from __future__ import annotations
 
+import re
 import subprocess
 import unittest
 from pathlib import Path
@@ -60,6 +61,25 @@ class RepositoryHygieneTests(unittest.TestCase):
         ):
             with self.subTest(pattern=pattern):
                 self.assertIn(pattern, ignore)
+
+    def test_env_example_documents_compose_variables(self) -> None:
+        # Every variable docker-compose.yml interpolates (``${VAR}`` or
+        # ``${VAR:-default}``) must be a documented key in .env.example, so the
+        # two files cannot silently drift apart as Compose usage grows.
+        compose = (REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        referenced = set(re.findall(r"\$\{?([A-Z_][A-Z0-9_]*)", compose))
+        self.assertTrue(referenced, "expected docker-compose.yml to interpolate variables")
+        example = (REPO_ROOT / ".env.example").read_text(encoding="utf-8")
+        documented = {
+            line.split("=", 1)[0].strip()
+            for line in example.splitlines()
+            if line.strip() and not line.lstrip().startswith("#") and "=" in line
+        }
+        self.assertEqual(
+            referenced - documented,
+            set(),
+            f"docker-compose variables missing from .env.example: {sorted(referenced - documented)}",
+        )
 
 
 if __name__ == "__main__":

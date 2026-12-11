@@ -31,18 +31,21 @@ class SecurityHygieneTests(unittest.TestCase):
                 self.assertIn(token, policy)
 
     def test_env_example_documents_only_non_secret_options(self) -> None:
-        # The Compose entry points consume release metadata; document it as
-        # commented, non-secret examples so no populated env file is needed.
+        # The Compose entry points consume release metadata; document it as a
+        # value-less, non-secret key set so a reader can see exactly which
+        # variables Compose understands without needing a populated env file.
         example = _read(".env.example")
-        for token in ("# RELEASE_VERSION=", "# RELEASE_DATE="):
-            with self.subTest(token=token):
-                self.assertIn(token, example)
-        assignments = [
-            line
-            for line in example.splitlines()
-            if line.strip() and not line.lstrip().startswith("#") and "=" in line
-        ]
-        self.assertEqual(assignments, [], ".env.example must never carry real values")
+        assignments: dict[str, str] = {}
+        for line in example.splitlines():
+            stripped = line.strip()
+            if stripped and not stripped.startswith("#") and "=" in stripped:
+                key, _, value = stripped.partition("=")
+                assignments[key] = value
+        self.assertEqual(
+            assignments,
+            {"RELEASE_VERSION": "", "RELEASE_DATE": ""},
+            ".env.example must only declare the non-secret release keys, with empty values",
+        )
 
     def test_gitattributes_normalizes_text_files(self) -> None:
         attrs = _read(".gitattributes")

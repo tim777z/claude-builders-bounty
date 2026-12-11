@@ -1,4 +1,4 @@
-﻿"""Security boundary regression tests for public entry points.
+"""Security boundary regression tests for public entry points.
 
 These tests pin the untrusted-input contract at the CLI/library boundary:
 size caps, control-character rejection, and path/format validation. They
