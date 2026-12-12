@@ -1,39 +1,14 @@
-{
+﻿{
   "features": [
     {
-      "id": "harden-stdin-read-byte-cap",
+      "id": "cli-max-count-input-validation",
       "status": "verified",
-      "test": "python -m unittest discover -s tests -v"
+      "test": "python -m unittest tests.test_cli tests.test_git tests.test_git_worktree -v"
     },
     {
-      "id": "improve-docs-accuracy-and-governance",
+      "id": "repo-hygiene-editorconfig-and-smoke-target",
       "status": "verified",
-      "test": "python -m unittest discover -s tests -v"
-    },
-    {
-      "id": "document-repository-classification-signal",
-      "status": "verified",
-      "test": "python -m unittest discover -s tests -v"
-    },
-    {
-      "id": "document-env-example-and-compose-drift-guard",
-      "status": "verified",
-      "test": "python -m unittest discover -s tests -v"
-    },
-    {
-      "id": "rename-ci-steps-for-static-detection",
-      "status": "verified",
-      "test": "python -m unittest discover -s tests -v"
-    },
-    {
-      "id": "add-max-count-boundary-tests-and-validation-markers",
-      "status": "verified",
-      "test": "python -m unittest discover -s tests -v"
-    },
-    {
-      "id": "handle-broken-stdout-pipe",
-      "status": "verified",
-      "test": "python -m unittest discover -s tests -v"
+      "test": "python -m unittest tests.test_build_config tests.test_repo_hygiene -v"
     }
   ]
 }

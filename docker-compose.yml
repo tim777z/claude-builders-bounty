@@ -1,4 +1,5 @@
 # One-command, isolated execution of the whole application.
+# Local dev sandbox only, not deployment infrastructure.
 # There are no databases or backing services: the CLI is the entire app, so a
 # single hardened container is the complete stack. Mount a repository read-only
 # and emit the CHANGELOG to stdout:

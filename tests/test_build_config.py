@@ -142,7 +142,7 @@ class ReproducibleToolchainTests(unittest.TestCase):
 
     def test_makefile_exposes_canonical_targets(self) -> None:
         targets = [line.split(":", 1)[0] for line in _read("Makefile").splitlines()]
-        for target in ("install-dev", "lint", "format-check", "test", "coverage", "audit"):
+        for target in ("install-dev", "lint", "format-check", "test", "coverage", "audit", "smoke"):
             with self.subTest(target=target):
                 self.assertIn(target, targets)
 

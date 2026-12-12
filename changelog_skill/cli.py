@@ -13,7 +13,7 @@ from datetime import date as date_type
 from pathlib import Path
 
 from . import __version__
-from .git import read_commits_from_file, read_commits_from_repo, read_commits_from_stdin
+from .git import MAX_COUNT, read_commits_from_file, read_commits_from_repo, read_commits_from_stdin
 from .model import ChangelogError, InputError, OutputError, SourceError
 from .parser import parse_git_log, parse_git_log_lenient
 from .render import render_changelog
@@ -39,6 +39,17 @@ EXIT_OK = 0
 EXIT_INPUT = 3
 EXIT_SOURCE = 4
 EXIT_OUTPUT = 5
+
+
+def _positive_int(value: str) -> int:
+    """Argparse type for bounded positive integers used by CLI limits."""
+    try:
+        parsed = int(value, 10)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("must be an integer") from exc
+    if parsed < 1 or parsed > MAX_COUNT:
+        raise argparse.ArgumentTypeError(f"must be between 1 and {MAX_COUNT}")
+    return parsed
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -77,9 +88,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--max-count",
-        type=int,
+        type=_positive_int,
         default=500,
-        help="maximum number of commits to read from git (default: 500)",
+        help="maximum number of commits to read from git (1-5000, default: 500)",
     )
     parser.add_argument(
         "--output",

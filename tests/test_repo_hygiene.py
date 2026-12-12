@@ -62,6 +62,14 @@ class RepositoryHygieneTests(unittest.TestCase):
             with self.subTest(pattern=pattern):
                 self.assertIn(pattern, ignore)
 
+    def test_editorconfig_enforces_consistent_formatting(self) -> None:
+        # Editors/IDEs use .editorconfig to prevent accidental whitespace/EOF
+        # drift (a common source of noisy diffs and CRLF regressions on Windows).
+        config = (REPO_ROOT / ".editorconfig").read_text(encoding="utf-8")
+        for token in ("root = true", "end_of_line = lf", "insert_final_newline = true", "[*.py]"):
+            with self.subTest(token=token):
+                self.assertIn(token, config)
+
     def test_env_example_documents_compose_variables(self) -> None:
         # Every variable docker-compose.yml interpolates (``${VAR}`` or
         # ``${VAR:-default}``) must be a documented key in .env.example, so the
