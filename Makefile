@@ -1,7 +1,7 @@
 # Single entry point for local development and CI.
 # CI invokes these same targets from .github/workflows/ci.yml so a green local
 # `make all` means a green pull request.
-.PHONY: all install-dev lint format-check format typecheck test coverage audit clean
+.PHONY: all install-dev lint format-check format typecheck test coverage audit smoke clean
 
 PYTHON ?= python
 
@@ -32,6 +32,10 @@ coverage:
 
 audit:
 	$(PYTHON) -m pip_audit -r requirements-dev.lock
+
+smoke:
+	$(PYTHON) -m changelog_skill --help
+	$(PYTHON) -m changelog_skill --repo . --max-count 5 --skip-invalid --release-version 0.0.0 --release-date 1970-01-01 --output -
 
 clean:
 	$(PYTHON) -m coverage erase

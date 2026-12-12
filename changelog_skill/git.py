@@ -34,7 +34,11 @@ def read_commits_from_repo(repo: Path, *, max_count: int = 500) -> str:
     path = Path(repo).expanduser().resolve()
     if not path.is_dir():
         raise SourceError(f"repository path does not exist or is not a directory: {path}")
-    if not (path / ".git").exists():
+    git_entry = path / ".git"
+    # Worktrees/submodules use a .git *file* pointing at the real gitdir.
+    # Requiring a directory here rejects valid repos and breaks --repo in
+    # isolated worktree workflows used by this loop.
+    if not git_entry.exists():
         raise SourceError(f"not a git repository: {path}")
 
     command = [

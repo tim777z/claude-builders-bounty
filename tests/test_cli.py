@@ -181,6 +181,18 @@ class CliTests(unittest.TestCase):
             )
             self.assertEqual(status, EXIT_SOURCE)
 
+    def test_invalid_max_count_is_rejected_at_cli_boundary(self) -> None:
+        # CLI must reject out-of-range limits before invoking git so the
+        # failure is a usage error (exit 2) with a clear message, not a
+        # downstream source error or an unbounded git invocation.
+        for bad in ("0", "-1", "5001", "abc"):
+            with self.subTest(max_count=bad):
+                stderr = io.StringIO()
+                with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as raised:
+                    main(["--release-version", "0.1.0", "--max-count", bad])
+                self.assertEqual(raised.exception.code, 2)
+                self.assertIn("max-count", stderr.getvalue())
+
     def test_bad_output_directory_returns_output_exit_code(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "commits.txt"
